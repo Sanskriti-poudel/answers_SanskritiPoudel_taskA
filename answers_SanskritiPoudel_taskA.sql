@@ -1,3 +1,6 @@
+---Task A: Window Functions
+
+
 /*
 1. **Monthly Customer Rank by Spend**
    - For each month (based on `order_date`), rank customers by **total order value** in that month using `RANK()`.
@@ -12,10 +15,11 @@ SELECT
         ORDER BY SUM(oi.quantity * oi.unit_price) DESC
     ) AS rank_in_month
 FROM orders o
-JOIN order_items oi 
-    ON o.order_id = oi.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
 GROUP BY month, o.customer_id
 ORDER BY month, rank_in_month;
+
+
 
 /*
 /2. **Share of Basket per Item**
@@ -25,7 +29,7 @@ ORDER BY month, rank_in_month;
 SELECT order_id,product_id,quantity,unit_price,(quantity * unit_price) AS item_revenue,
     SUM(quantity * unit_price) OVER (PARTITION BY order_id) AS order_total,
     ROUND(
-        (quantity * unit_price) * 1.0/ SUM(quantity * unit_price) OVER (PARTITION BY order_id),2
+        (quantity * unit_price) / SUM(quantity * unit_price) OVER (PARTITION BY order_id)
     ) AS revenue_share
 FROM order_items
 ORDER BY order_id, product_id;
@@ -60,14 +64,10 @@ ORDER BY total_revenue DESC;
    - For each customer, show the **first** and **most recent** product category they've bought using `FIRST_VALUE` and `LAST_VALUE` over `order_date`.*/
 
 SELECT DISTINCT o.customer_id, c.full_name,
-    FIRST_VALUE(p.category) OVER (
-        PARTITION BY o.customer_id 
-        ORDER BY o.order_date
+    FIRST_VALUE(p.category) OVER (PARTITION BY o.customer_id ORDER BY o.order_date
         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
     ) AS first_category,
-    LAST_VALUE(p.category) OVER (
-        PARTITION BY o.customer_id 
-        ORDER BY o.order_date
+    LAST_VALUE(p.category) OVER (PARTITION BY o.customer_id ORDER BY o.order_date
         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
     ) AS last_category
 FROM orders o
